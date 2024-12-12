@@ -1,17 +1,16 @@
 public class Map {
-    private City[] cities;
-    private int[][] routes;
+        private City[] cities;
+        private Way[] routes;
+        private int cityCount;
+        private int routeCount;
 
-    public Map(int numberOfCities) {
-        cities = new City[numberOfCities];
-        routes = new int[numberOfCities][numberOfCities];
-
-        for (int i = 0; i < numberOfCities; i++) {
-            for (int j = 0; j < numberOfCities; j++) {
-                routes[i][j] = -1;
-            }
+        public Map(int Cities, int Routes) {
+            cities = new City[Cities];
+            routes = new Way[Routes];
+            cityCount = 0;
+            routeCount = 0;
         }
-    }
-    }
 
+
+    }
 
