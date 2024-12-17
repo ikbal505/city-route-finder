@@ -1,34 +1,97 @@
-import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Scanner;
 
 public class Main {
-
     public static void main(String[] args) {
-        fileLoader("map1.txt");
-    }
+        Scanner scanner = new Scanner(System.in);
 
-    private static void fileLoader(String fileName) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
-            String line = reader.readLine();
-            if (line != null) {
-                int cityCount = Integer.parseInt(line.trim());
-                System.out.println("City Count: " + cityCount);
+        System.out.print("Enter the input file name: ");
+        String inputFileName = scanner.nextLine();
 
-                String[] cityNames = reader.readLine().split(" ");
-                CountryMap countryMap = new CountryMap(cityCount);
+        try {
+            FileReader fileReader = new FileReader("src/"+inputFileName);
+            int character;
+            StringBuilder currentLine = new StringBuilder();
 
-
-                for (int i = 0; i < cityCount; i++) {
-                    City city = new City(cityNames[i]);
-                    countryMap.addCity(i, city);
+            int numCities = -1;
+            while ((character = fileReader.read()) != -1) {
+                if (character == '\n') {
+                    break;
                 }
-
-                line = reader.readLine();
-                int routeCount = Integer.parseInt(line.trim());
-                System.out.println("Route Count: " + routeCount);
-
-
+                currentLine.append((char) character);
             }
 
+            try {
+                numCities = Integer.parseInt(currentLine.toString().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Error Line: 1 Invalid number of cities");
+                return;
+            }
+
+
+            currentLine.setLength(0);
+            String[] cityNames = null;
+            while ((character = fileReader.read()) != -1) {
+                if (character == '\n') {
+                    break;
+                }
+                currentLine.append((char) character);
+            }
+
+            cityNames = currentLine.toString().split(" ");
+            if (cityNames.length != numCities) {
+                System.out.println("Error Line: 2 The number of city labels doesn't match the number of cities");
+                return;
+            }
+
+            CountryMap map = new CountryMap(numCities, numCities * (numCities - 1) / 2);
+
+            for (String name : cityNames) {
+                map.addCity(new City(name));
+            }
+
+
+            currentLine.setLength(0);
+            int numRoutes = -1;
+            while ((character = fileReader.read()) != -1) {
+                if (character == '\n') {
+                    break;
+                }
+                currentLine.append((char) character);
+            }
+
+            try {
+                numRoutes = Integer.parseInt(currentLine.toString().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Error Line: " + (numCities + 3) + " Invalid number of routes");
+                return;
+            }
+
+            for (int i = 0; i < numRoutes; i++) {
+                currentLine.setLength(0);
+                String[] routeInfo = null;
+                while ((character = fileReader.read()) != -1) {
+                    if (character == '\n') {
+                        break;
+                    }
+                    currentLine.append((char) character);
+                }
+
+                routeInfo = currentLine.toString().split(" ");
+                if (routeInfo.length != 3) {
+                    System.out.println("Error Line: " + (numCities + 4 + i) + " Invalid route format");
+                    return;
+                }
+                City city1 = map.getCityByName(routeInfo[0]);
+                City city2 = map.getCityByName(routeInfo[1]);
+                int time;
+                try {
+                    time = Integer.parseInt(routeInfo[2]);
+                } catch (NumberFormatException e) {
+                    System.out.println("Error Line: " + (numCities + 4 + i) + " Invalid route time");
+                    return;
+                }
 

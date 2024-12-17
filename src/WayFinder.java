@@ -1,37 +1,61 @@
-public class WayFinder {
+class WayFinder {
+    private CountryMap map;
+    private int bestTime = Integer.MAX_VALUE;
+    private City[] bestPath;
 
-    private CountryMap countryMap;
-
-    public WayFinder(CountryMap countryMap) {
-        this.countryMap = countryMap;
+    public WayFinder(CountryMap map) {
+        this.map = map;
     }
+    public City[] findFastestRoute(City start, City end) {
 
-    public void findPath(String city1, String city2) {
-        System.out.println("Searching Routes For City: " + city1);
-        boolean found = recFunc(countryMap.getCity(city1), city2);
-        if (found) {
-            System.out.println("Problem has a solution!");
+        City[] currentPath = new City[map.cityCount];
+        boolean[] visited = new boolean[map.cityCount];
+
+        bruteForce(start, end, currentPath, visited, 0, 0);
+
+        return bestPath;
+    }
+    private void bruteForce(City current, City end, City[] currentPath, boolean[] visited, int currentTime, int pathIndex) {
+
+        int currentIndex = getIndex(current);
+        if (visited[currentIndex]) {
+            return;
+        }
+
+        visited[currentIndex] = true;
+        currentPath[pathIndex] = current;
+
+
+        if (current.equals(end)) {
+            if (currentTime < bestTime) {
+                bestTime = currentTime;
+                bestPath = new City[pathIndex + 1];
+                System.arraycopy(currentPath, 0, bestPath, 0, pathIndex + 1);
+            }
         } else {
-            System.out.println("Problem has no solution!");
+
+            Route[] routesFromCity = map.getRoutesFromCity(current);
+            for (Route route : routesFromCity) {
+                if (route == null) {
+                    continue;
+                }
+
+                bruteForce(route.city2, end, currentPath, visited, currentTime + route.time, pathIndex + 1);
+            }
         }
+
+        visited[currentIndex] = false;
     }
 
-    private boolean recFunc(City source, String dest) {
-        for (int i = 0; i < source.getRouteCities().length; i++) {
-            if (source.getRouteCities()[i] == null)
-                continue;
-            String cityCode = source.getRouteCities()[i];
-            if (cityCode.equals(dest)) {
-                System.out.println("SOURCE: " + source.getName() + " CITY: " + cityCode + " DISTANCE: " + source.getRouteTimes()[i]);
-                return true;
-            }
-            if (recFunc(countryMap.getCity(cityCode), dest)) {
-                System.out.println("SOURCE: " + source.getName() + " CITY: " + cityCode + " DISTANCE: " + source.getRouteTimes()[i]);
-                return true;
+    private int getIndex(City city) {
+        for (int i = 0; i < map.cityCount; i++) {
+            if (map.cities[i].name.equals(city.name)) {
+                return i;
             }
         }
-        return false;
+        return -1;
     }
+
+
 }
-
 
