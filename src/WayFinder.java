@@ -25,7 +25,6 @@ class WayFinder {
         visited[currentIndex] = true;
         currentPath[pathIndex] = current;
 
-
         if (current.equals(end)) {
             if (currentTime < bestTime) {
                 bestTime = currentTime;
@@ -43,10 +42,8 @@ class WayFinder {
                 bruteForce(route.city2, end, currentPath, visited, currentTime + route.time, pathIndex + 1);
             }
         }
-
         visited[currentIndex] = false;
     }
-
     private int getIndex(City city) {
         for (int i = 0; i < map.cityCount; i++) {
             if (map.cities[i].name.equals(city.name)) {
@@ -55,7 +52,21 @@ class WayFinder {
         }
         return -1;
     }
-
-
+    public int calculatePathTime(City[] path, CountryMap map) {
+        int totalTime = 0;
+        for (int i = 0; i < path.length - 1; i++) {
+            City city1 = path[i];
+            City city2 = path[i + 1];
+            for (Route route : map.routes) {
+                if ((route.city1.equals(city1) && route.city2.equals(city2)) ||
+                        (route.city1.equals(city2) && route.city2.equals(city1))) {
+                    totalTime += route.time;
+                    break;
+                }
+            }
+        }
+        return totalTime;
+    }
 }
+
 
