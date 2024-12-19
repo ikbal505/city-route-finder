@@ -5,20 +5,10 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
-
-        if (args.length < 1) {
-            System.out.println("Error: Please provide the input file name as a command-line argument.");
-            return;
-        }
-
-
-        String inputFileName = args[0];
-
         try {
-            FileReader fileReader = new FileReader(inputFileName);
+            FileReader fileReader = new FileReader("src/"+args[0]);
             int character;
             StringBuilder currentLine = new StringBuilder();
-
 
             int numCities = -1;
             while ((character = fileReader.read()) != -1) {
@@ -71,7 +61,6 @@ public class Main {
                 System.out.println("Error Line: " + (numCities + 3) + " Invalid number of routes");
                 return;
             }
-
             for (int i = 0; i < numRoutes; i++) {
                 currentLine.setLength(0);
                 String[] routeInfo = null;
@@ -104,7 +93,6 @@ public class Main {
 
                 map.addRoute(new Route(city1, city2, time));
             }
-
             currentLine.setLength(0);
             String[] query = null;
             while ((character = fileReader.read()) != -1) {
@@ -131,9 +119,6 @@ public class Main {
             fileReader.close();
 
             WayFinder finder = new WayFinder(map);
-
-            System.out.println("File read is successful");
-
             City[] fastestRoute = finder.findFastestRoute(startCity, endCity);
 
             FileWriter writer = new FileWriter("output.txt");
