@@ -15,7 +15,7 @@ public class Main {
         String inputFileName = args[0];
 
         try {
-            FileReader fileReader = new FileReader("src/" + inputFileName);
+            FileReader fileReader = new FileReader(inputFileName);
             int character;
             StringBuilder currentLine = new StringBuilder();
 
@@ -130,8 +130,10 @@ public class Main {
 
             fileReader.close();
 
-
             WayFinder finder = new WayFinder(map);
+
+            System.out.println("File read is successful");
+
             City[] fastestRoute = finder.findFastestRoute(startCity, endCity);
 
             FileWriter writer = new FileWriter("output.txt");
