@@ -2,27 +2,32 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
 
-        System.out.print("Enter the input file name: ");
-        String inputFileName = scanner.nextLine();
+        if (args.length < 1) {
+            System.out.println("Error: Please provide the input file name as a command-line argument.");
+            return;
+        }
+
+
+        String inputFileName = args[0];
 
         try {
-            FileReader fileReader = new FileReader("src/"+inputFileName);
+            FileReader fileReader = new FileReader("src/" + inputFileName);
             int character;
             StringBuilder currentLine = new StringBuilder();
-            int numCities = -1;
 
+
+            int numCities = -1;
             while ((character = fileReader.read()) != -1) {
                 if (character == '\n') {
                     break;
                 }
                 currentLine.append((char) character);
             }
+
             try {
                 numCities = Integer.parseInt(currentLine.toString().trim());
             } catch (NumberFormatException e) {
@@ -30,7 +35,6 @@ public class Main {
                 return;
             }
 
-            // Read the city labels
             currentLine.setLength(0);
             String[] cityNames = null;
             while ((character = fileReader.read()) != -1) {
@@ -51,6 +55,7 @@ public class Main {
             for (String name : cityNames) {
                 map.addCity(new City(name));
             }
+
             currentLine.setLength(0);
             int numRoutes = -1;
             while ((character = fileReader.read()) != -1) {
@@ -66,6 +71,7 @@ public class Main {
                 System.out.println("Error Line: " + (numCities + 3) + " Invalid number of routes");
                 return;
             }
+
             for (int i = 0; i < numRoutes; i++) {
                 currentLine.setLength(0);
                 String[] routeInfo = null;
@@ -95,8 +101,10 @@ public class Main {
                     System.out.println("Error Line: " + (numCities + 4 + i) + " Invalid cities in route");
                     return;
                 }
+
                 map.addRoute(new Route(city1, city2, time));
             }
+
             currentLine.setLength(0);
             String[] query = null;
             while ((character = fileReader.read()) != -1) {
@@ -105,11 +113,13 @@ public class Main {
                 }
                 currentLine.append((char) character);
             }
+
             query = currentLine.toString().split(" ");
             if (query.length != 2) {
                 System.out.println("Error Line: " + (numCities + numRoutes + 4) + " Invalid start or end city");
                 return;
             }
+
             City startCity = map.getCityByName(query[0]);
             City endCity = map.getCityByName(query[1]);
 
@@ -117,4 +127,33 @@ public class Main {
                 System.out.println("Error Line: " + (numCities + numRoutes + 4) + " Invalid starting or ending city");
                 return;
             }
+
             fileReader.close();
+
+
+            WayFinder finder = new WayFinder(map);
+            City[] fastestRoute = finder.findFastestRoute(startCity, endCity);
+
+            FileWriter writer = new FileWriter("output.txt");
+
+            if (fastestRoute != null) {
+                StringBuilder result = new StringBuilder("Fastest Way: ");
+                for (City city : fastestRoute) {
+                    result.append(city.name).append(" -> ");
+                }
+                result.setLength(result.length() - 4);
+                result.append("\nTotal Time: ").append(finder.calculatePathTime(fastestRoute, map)).append(" min");
+
+                writer.write(result.toString());
+                writer.close();
+            } else {
+                writer.write("No route exists between the specified cities.");
+                writer.close();
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: File not found");
+        } catch (IOException e) {
+            System.out.println("Error reading or writing files.");
+        }
+    }
+}
